@@ -1,12 +1,14 @@
 {
   "domain": "fnos_wol",
   "name": "Wol Magic fnOS",
-  "codeowners": ["@BigTree92"],
+  "codeowners": [
+    "@BigTree92"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/BigTree92/fnos-wol",
-  "issue_tracker": "https://github.com/BigTree92/fnos-wol/issues",
   "integration_type": "hub",
   "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/BigTree92/fnos-wol/issues",
   "requirements": [],
   "version": "0.1.0"
 }
