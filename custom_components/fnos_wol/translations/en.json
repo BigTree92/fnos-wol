@@ -1,0 +1,43 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect fnOS WOL gateway",
+        "description": "Enter the LAN address of the fnos_tw03 gateway (default port 8185).",
+        "data": {
+          "host": "Host / IP",
+          "port": "Port"
+        },
+        "data_description": {
+          "host": "NAS LAN IP or hostname, e.g. 192.168.1.10",
+          "port": "fnos_tw03 local HTTP port, default 8185"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot reach gateway (check IP/port and 8185)",
+      "unknown": "Unknown error"
+    },
+    "abort": {
+      "already_configured": "Gateway already configured"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "WOL options",
+        "data": {
+          "scan_interval": "Status refresh interval (seconds)",
+          "power_action_off": "Action when turning off"
+        }
+      }
+    }
+  },
+  "entity": {
+    "switch": {
+      "pc": {
+        "name": "PC"
+      }
+    }
+  }
+}
