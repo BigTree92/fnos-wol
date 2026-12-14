@@ -17,15 +17,23 @@ Turns PCs managed by the gateway into HA **switch** entities over the **LAN only
 
 This integration requires the **fnos_tw03** gateway app (`com.wol.tw03`, 远程WOL唤醒) running on your fnNAS. The gateway exposes a **LAN-only HTTP API on port 8185**.
 
+### What is fnOS / `.fpk`?
+
+**fnOS** (飞牛 OS) is a NAS operating system (fnOS.cn). On fnOS, third-party apps are distributed as **`.fpk` packages** (similar to a `.deb` / app bundle) and installed from the desktop **应用中心 (App Center)** — including **本地安装 / manual install** of a local file. You do **not** need Docker or Home Assistant to run the gateway; the gateway is a normal fnOS app on the NAS.
+
+### Steps
+
 1. Download `fnos_tw03-prod.fpk` from [Releases](https://github.com/BigTree92/fnos-wol/releases).
-2. On fnOS: install the package (应用中心 / 本地安装).
-3. Open the app and confirm: `http://<NAS-IP>:8185/api/health` → `{"status":"ok"}`.
-4. In Home Assistant: Settings → Devices & Services → Add Integration
-   → **Wol Magic fnOS** → enter NAS IP and port **8185**.
+2. On the fnOS desktop: open **应用中心** → install the package (本地安装 / drag the `.fpk`, or use the store’s local install option). Accept the install prompt.
+3. Open the app (or visit the LAN URL) and confirm the gateway is up:
+   `http://<NAS-IP>:8185/api/health` → `{"status":"ok"}`
+4. In Home Assistant: **Settings → Devices & Services → Add Integration → Wol Magic fnOS** → enter NAS IP and port **8185**.
 
 Port **8185** is the gateway's local HTTP server (not the Wol cloud).
 
 LAN only — no cloud account.
+
+> If you do not have an fnOS device, this integration cannot be used: the gateway **is** the fnOS app (`.fpk`), not a Home Assistant add-on.
 
 ## Installation
 
