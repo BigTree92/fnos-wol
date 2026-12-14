@@ -7,19 +7,33 @@ Turns PCs managed by the gateway into HA **switch** entities over the **LAN only
 | | |
 |--|--|
 | **Domain** | `fnos_wol` (not the built-in `wol`) |
-| **Gateway** | [Wol_Magic fnos_tw03](https://github.com/BigTree92/Wol_Magic) · app `com.wol.tw03` · port **8185** |
+| **Gateway** | fnos_tw03 app `com.wol.tw03` (远程WOL唤醒) on fnOS · port **8185** |
 | **Transport** | Local HTTP only — no cloud account, no `X-User-Token` |
 | **Entities** | One **switch** per PC: ON = reachable (ping), turn_on = WOL, turn_off = power (default `shutdown`) |
 
 > **State meaning:** `ON` means the host answered ICMP/TCP probes — it is **not** a guaranteed power-on signal. Sleeping PCs may show OFF.
 
+## Gateway install (fnOS)
+
+This integration requires the **fnos_tw03** gateway app (`com.wol.tw03`, 远程WOL唤醒) running on your fnNAS. The gateway exposes a **LAN-only HTTP API on port 8185**.
+
+1. Download `fnos_tw03-prod.fpk` from [Releases](https://github.com/BigTree92/fnos-wol/releases).
+2. On fnOS: install the package (应用中心 / 本地安装).
+3. Open the app and confirm: `http://<NAS-IP>:8185/api/health` → `{"status":"ok"}`.
+4. In Home Assistant: Settings → Devices & Services → Add Integration
+   → **Wol Magic fnOS** → enter NAS IP and port **8185**.
+
+Port **8185** is the gateway's local HTTP server (not the Wol cloud).
+
+LAN only — no cloud account.
+
 ## Installation
 
-### Marketplace / HACS (after merge)
+### HACS / Marketplace
 
-Settings → **Marketplace** (HACS) → integrations → search **Wol Magic fnOS**.
+Settings → **Marketplace** (HACS) → integrations → search **Wol Magic fnOS** (after this repository is listed).
 
-### Custom repository (before merge)
+### Custom repository
 
 Marketplace → ⋮ → **Add custom repository** → `BigTree92/fnos-wol` → category **Integration**.
 
@@ -57,11 +71,10 @@ Repo layout (this repository root):
 custom_components/fnos_wol/
 hacs.json
 README.md
+LICENSE                          # MIT
 .github/workflows/validate.yml   # HACS + hassfest
 ```
 
-Source of truth inside the Wol_Magic monorepo: `device/fnos_tw03/ha/`.
-
 ## License
 
-See repository / upstream project.
+[MIT](LICENSE) © 2026 BigTree92

@@ -9,6 +9,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 
 from .const import DOMAIN
+from .coordinator import FnosCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -17,8 +18,6 @@ PLATFORMS = [Platform.SWITCH]
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up fnos_wol from a config entry."""
-    from .coordinator import FnosCoordinator
-
     coordinator = FnosCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
     hass.data.setdefault(DOMAIN, {})
