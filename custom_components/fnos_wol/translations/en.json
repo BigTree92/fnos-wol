@@ -2,20 +2,21 @@
   "config": {
     "step": {
       "user": {
-        "title": "Connect fnOS WOL gateway",
-        "description": "Enter the LAN address of the fnos_tw03 gateway (default port 8185).",
+        "title": "Connect 远程WOL唤醒",
+        "description": "Enter the NAS LAN address and token.",
         "data": {
           "host": "Host / IP",
-          "port": "Port"
+          "lan_token": "Enter 远程WOL唤醒 TOKEN"
         },
         "data_description": {
           "host": "NAS LAN IP or hostname, e.g. 192.168.1.10",
-          "port": "fnos_tw03 local HTTP port, default 8185"
+          "lan_token": "Copy from gateway HA Token dialog"
         }
       }
     },
     "error": {
-      "cannot_connect": "Cannot reach gateway (check IP/port and 8185)",
+      "cannot_connect": "Cannot reach gateway (check IP)",
+      "invalid_auth": "Unauthorized: enter the correct token",
       "unknown": "Unknown error"
     },
     "abort": {
@@ -28,7 +29,8 @@
         "title": "WOL options",
         "data": {
           "scan_interval": "Status refresh interval (seconds)",
-          "power_action_off": "Action when turning off"
+          "power_action_off": "Action when turning off",
+          "lan_token": "Enter 远程WOL唤醒 TOKEN"
         }
       }
     }

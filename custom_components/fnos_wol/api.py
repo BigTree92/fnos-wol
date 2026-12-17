@@ -50,9 +50,21 @@ class PcDevice:
 class FnosLanClient:
     """Minimal async client for the fnos_tw03 LAN HTTP API."""
 
-    def __init__(self, session: aiohttp.ClientSession, host: str, port: int) -> None:
+    def __init__(
+        self,
+        session: aiohttp.ClientSession,
+        host: str,
+        port: int,
+        lan_token: str | None = None,
+    ) -> None:
         self._session = session
         self._base = f"http://{host}:{port}"
+        self._token = (lan_token or "").strip() or None
+
+    def _headers(self) -> dict[str, str]:
+        if not self._token:
+            return {}
+        return {"Authorization": f"Bearer {self._token}"}
 
     async def _req(
         self,
@@ -68,9 +80,14 @@ class FnosLanClient:
                 method,
                 url,
                 json=json_body,
+                headers=self._headers(),
                 timeout=aiohttp.ClientTimeout(total=timeout),
             ) as resp:
                 text = await resp.text()
+                if resp.status == 401:
+                    raise FnosApiError(
+                        "HTTP 401: unauthorized — set LAN Token in integration options"
+                    )
                 if resp.status >= 400:
                     # gateway uses Chinese/English error strings in body
                     raise FnosApiError(f"HTTP {resp.status}: {text[:200]}")

@@ -1,4 +1,4 @@
-"""Config flow: manual host + port, validated against /api/health."""
+"""Config flow: host + LAN token, validated against /api/health + list."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import FnosApiError, FnosLanClient
 from .const import (
+    CONF_LAN_TOKEN,
     CONF_POWER_OFF,
     CONF_SCAN_INTERVAL,
     DEFAULT_PORT,
@@ -22,28 +23,43 @@ from .const import (
     POWER_OFF_ACTIONS,
 )
 
+# 表单不暴露端口：固定默认 8185；只填主机 + Token
 STEP_USER_DATA_SCHEMA = vol.Schema(
     {
         vol.Required(CONF_HOST): str,
-        vol.Required(CONF_PORT, default=DEFAULT_PORT): vol.All(
-            vol.Coerce(int), vol.Range(min=1, max=65535)
-        ),
+        vol.Optional(CONF_LAN_TOKEN, default=""): str,
     }
 )
 
 
-async def _validate_input(hass: HomeAssistant, data: dict[str, Any]) -> dict[str, str]:
+async def _validate_input(hass: HomeAssistant, data: dict[str, Any]) -> dict[str, Any]:
+    port = int(data.get(CONF_PORT) or DEFAULT_PORT)
+    token = str(data.get(CONF_LAN_TOKEN) or "").strip() or None
     client = FnosLanClient(
         async_get_clientsession(hass),
         str(data[CONF_HOST]),
-        int(data[CONF_PORT]),
+        port,
+        token,
     )
     health = await client.async_health()
     gw = health.get("gateway") or {}
-    gw_id = str(gw.get("id") or f"{data[CONF_HOST]}:{data[CONF_PORT]}")
+    gw_id = str(gw.get("id") or f"{data[CONF_HOST]}:{port}")
+    try:
+        await client.async_list_pcs()
+    except FnosApiError as err:
+        if "401" in str(err):
+            raise FnosApiError("unauthorized") from err
+        raise
+    # 入库固定默认端口，UI 不展示
+    stored = {
+        CONF_HOST: str(data[CONF_HOST]),
+        CONF_PORT: port,
+        CONF_LAN_TOKEN: str(data.get(CONF_LAN_TOKEN) or "").strip(),
+    }
     return {
-        "title": f"fnOS WOL {data[CONF_HOST]}",
+        "title": f"远程WOL唤醒 {data[CONF_HOST]}",
         "unique_id": gw_id,
+        "data": stored,
     }
 
 
@@ -59,8 +75,11 @@ class FnosWolConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             try:
                 info = await _validate_input(self.hass, user_input)
-            except FnosApiError:
-                errors["base"] = "cannot_connect"
+            except FnosApiError as err:
+                if "401" in str(err) or "unauthorized" in str(err):
+                    errors["base"] = "invalid_auth"
+                else:
+                    errors["base"] = "cannot_connect"
             except Exception:  # noqa: BLE001 — surface as generic
                 errors["base"] = "unknown"
             else:
@@ -68,7 +87,7 @@ class FnosWolConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 self._abort_if_unique_id_configured()
                 return self.async_create_entry(
                     title=info["title"],
-                    data=user_input,
+                    data=info["data"],
                 )
         return self.async_show_form(
             step_id="user",
@@ -94,8 +113,10 @@ class FnosWolOptionsFlow(config_entries.OptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> config_entries.ConfigFlowResult:
         if user_input is not None:
+            # options 可覆盖/清空 token（data 里旧 token 仍优先若 options 为空）
             return self.async_create_entry(title="", data=user_input)
         current = self._entry.options
+        data = self._entry.data
         schema = vol.Schema(
             {
                 vol.Required(
@@ -111,6 +132,14 @@ class FnosWolOptionsFlow(config_entries.OptionsFlow):
                     CONF_POWER_OFF,
                     default=str(current.get(CONF_POWER_OFF, "shutdown")),
                 ): vol.In(list(POWER_OFF_ACTIONS)),
+                vol.Optional(
+                    CONF_LAN_TOKEN,
+                    default=str(
+                        current.get(CONF_LAN_TOKEN)
+                        or data.get(CONF_LAN_TOKEN)
+                        or ""
+                    ),
+                ): str,
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)

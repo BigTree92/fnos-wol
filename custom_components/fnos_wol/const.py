@@ -9,6 +9,7 @@ MAX_SCAN_INTERVAL = 300
 
 CONF_HOST = "host"
 CONF_PORT = "port"
+CONF_LAN_TOKEN = "lan_token"
 CONF_SCAN_INTERVAL = "scan_interval"
 CONF_POWER_OFF = "power_action_off"
 

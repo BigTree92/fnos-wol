@@ -62,6 +62,9 @@ class FnosPcSwitch(CoordinatorEntity[FnosCoordinator], SwitchEntity):
         self._attr_unique_id = f"fnos_wol_{coordinator.entry.unique_id or gw}_{pc_id}"
         pc = (coordinator.data or {}).get(pc_id)
         self._attr_name = pc.name if pc else pc_id
+        self._attr_translation_key = "pc"
+        # 设备/实体默认图标（实体注册 icon 为空时前端可能不显示）
+        self._attr_icon = "mdi:desktop-tower"
         self._optimistic: bool | None = None
         self._attr_available = True
 

@@ -12,7 +12,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import FnosApiError, FnosLanClient, PcDevice
-from .const import CONF_PORT, DEFAULT_SCAN_INTERVAL, DOMAIN
+from .const import CONF_LAN_TOKEN, CONF_PORT, DEFAULT_SCAN_INTERVAL, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -24,6 +24,9 @@ class FnosCoordinator(DataUpdateCoordinator[dict[str, PcDevice]]):
         self.entry = entry
         host = entry.data["host"]
         port = int(entry.data.get(CONF_PORT, 8185))
+        lan_token = str(entry.options.get(CONF_LAN_TOKEN) or "").strip()
+        if not lan_token:
+            lan_token = str(entry.data.get(CONF_LAN_TOKEN) or "").strip()
         interval = int(
             entry.options.get("scan_interval", DEFAULT_SCAN_INTERVAL)
         )
@@ -33,7 +36,9 @@ class FnosCoordinator(DataUpdateCoordinator[dict[str, PcDevice]]):
             name=f"{DOMAIN}_{host}",
             update_interval=timedelta(seconds=interval),
         )
-        self.client = FnosLanClient(async_get_clientsession(hass), host, port)
+        self.client = FnosLanClient(
+            async_get_clientsession(hass), host, port, lan_token or None
+        )
         self.host = host
         self.port = port
 

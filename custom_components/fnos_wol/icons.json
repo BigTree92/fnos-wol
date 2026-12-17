@@ -1,0 +1,13 @@
+{
+  "entity": {
+    "switch": {
+      "pc": {
+        "default": "mdi:desktop-tower",
+        "state": {
+          "on": "mdi:desktop-tower-dashboard",
+          "off": "mdi:desktop-tower-off"
+        }
+      }
+    }
+  }
+}
