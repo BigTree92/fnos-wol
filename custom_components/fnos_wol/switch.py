@@ -79,7 +79,6 @@ class FnosPcSwitch(CoordinatorEntity[FnosCoordinator], SwitchEntity):
             name=pc.name if pc else self._pc_id,
             manufacturer="Wol Magic",
             model=pc.wake_via if pc else None,
-            via_device=(DOMAIN, gw_id),
             configuration_url=f"http://{host}:{port}/",
         )
 
